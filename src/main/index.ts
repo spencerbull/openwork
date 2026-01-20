@@ -85,6 +85,8 @@ app.whenReady().then(async () => {
   registerAgentHandlers(ipcMain)
   registerThreadHandlers(ipcMain)
   registerModelHandlers(ipcMain)
+  const { registerAuthHandlers } = await import("./ipc/auth")
+  registerAuthHandlers(ipcMain)
 
   createWindow()
 

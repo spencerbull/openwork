@@ -11,7 +11,8 @@ const ENV_VAR_NAMES: Record<ProviderId, string> = {
   anthropic: "ANTHROPIC_API_KEY",
   openai: "OPENAI_API_KEY",
   google: "GOOGLE_API_KEY",
-  ollama: "" // Ollama doesn't require an API key
+  ollama: "", // Ollama doesn't require an API key
+  antigravity: "ANTIGRAVITY_TOKEN" // Stored as JSON string
 }
 
 export function getOpenworkDir(): string {
@@ -122,3 +123,36 @@ export function deleteApiKey(provider: string): void {
 export function hasApiKey(provider: string): boolean {
   return !!getApiKey(provider)
 }
+
+// Antigravity Token Management
+export interface AntigravityTokenData {
+  access_token: string
+  refresh_token: string
+  expires_in: number
+  project_id: string
+  email?: string
+  expires_at?: number
+}
+
+export function saveAntigravityToken(data: AntigravityTokenData): void {
+  // Save as JSON string in the .env file (base64 encoded to handle special chars)
+  const json = JSON.stringify({
+    ...data,
+    expires_at: data.expires_at || Date.now() + (data.expires_in * 1000)
+  })
+  const encoded = Buffer.from(json).toString("base64")
+  setApiKey("antigravity", encoded)
+}
+
+export function getAntigravityToken(): AntigravityTokenData | null {
+  const encoded = getApiKey("antigravity")
+  if (!encoded) return null
+
+  try {
+    const json = Buffer.from(encoded, "base64").toString("utf-8")
+    return JSON.parse(json)
+  } catch {
+    return null
+  }
+}
+

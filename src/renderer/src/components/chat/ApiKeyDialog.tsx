@@ -35,7 +35,8 @@ export function ApiKeyDialog({
   const [deleting, setDeleting] = useState(false)
   const [hasExistingKey, setHasExistingKey] = useState(false)
 
-  const { setApiKey: saveApiKey, deleteApiKey } = useAppStore()
+  const { setApiKey: saveApiKey, deleteApiKey, loadProviders } = useAppStore()
+  const [email, setEmail] = useState<string | null>(null)
 
   // Check if there's an existing key when dialog opens
   useEffect(() => {
@@ -43,6 +44,12 @@ export function ApiKeyDialog({
       setHasExistingKey(provider.hasApiKey)
       setApiKey("")
       setShowKey(false)
+
+      if (provider.id === "antigravity" && provider.hasApiKey) {
+        window.api.auth.getAntigravityToken().then(token => {
+          if (token) setEmail(token.email)
+        })
+      }
     }
   }, [open, provider])
 
@@ -71,12 +78,35 @@ export function ApiKeyDialog({
     if (!provider) return
     setDeleting(true)
     try {
-      await deleteApiKey(provider.id)
+      if (provider.id === "antigravity") {
+        await window.api.auth.logoutAntigravity()
+      } else {
+        await deleteApiKey(provider.id)
+      }
+      // Reload providers to ensure UI updates
+      await loadProviders()
       onOpenChange(false)
     } catch (e) {
       console.error("Failed to delete API key:", e)
     } finally {
       setDeleting(false)
+    }
+  }
+
+  async function handleAntigravityLogin(): Promise<void> {
+    setSaving(true)
+    try {
+      const result = await window.api.auth.loginAntigravity()
+      if (result.success) {
+        await loadProviders()
+        onOpenChange(false)
+      } else {
+        console.error("Login failed:", result.error)
+      }
+    } catch (e) {
+      console.error("Login exception:", e)
+    } finally {
+      setSaving(false)
     }
   }
 
@@ -94,30 +124,54 @@ export function ApiKeyDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-4 py-2">
-          <div className="space-y-2">
-            <div className="relative">
-              <Input
-                type={showKey ? "text" : "password"}
-                value={apiKey}
-                onChange={(e) => setApiKey(e.target.value)}
-                placeholder={hasExistingKey ? "••••••••••••••••" : info.placeholder}
-                className="pr-10"
-                autoFocus
-              />
-              <button
-                type="button"
-                onClick={() => setShowKey(!showKey)}
-                className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
-              >
-                {showKey ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
-              </button>
-            </div>
-            <p className="text-xs text-muted-foreground">
-              Environment variable: <code className="text-foreground">{info.envVar}</code>
-            </p>
+        {provider.id === "antigravity" ? (
+          <div className="py-4 flex flex-col items-center gap-4">
+            {hasExistingKey ? (
+              <div className="text-center">
+                <p className="text-sm text-foreground mb-2">Logged in as:</p>
+                <div className="font-mono bg-muted px-3 py-1 rounded text-sm mb-4">
+                  {email || "Loading..."}
+                </div>
+              </div>
+            ) : (
+              <div className="text-center text-sm text-muted-foreground mb-2">
+                Click below to open Google Login in your browser.
+              </div>
+            )}
+
+            {!hasExistingKey && (
+              <Button onClick={handleAntigravityLogin} disabled={saving} className="w-full">
+                {saving ? <Loader2 className="size-4 animate-spin mr-2" /> : null}
+                Login with Antigravity
+              </Button>
+            )}
           </div>
-        </div>
+        ) : (
+          <div className="space-y-4 py-2">
+            <div className="space-y-2">
+              <div className="relative">
+                <Input
+                  type={showKey ? "text" : "password"}
+                  value={apiKey}
+                  onChange={(e) => setApiKey(e.target.value)}
+                  placeholder={hasExistingKey ? "••••••••••••••••" : info.placeholder}
+                  className="pr-10"
+                  autoFocus
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowKey(!showKey)}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                >
+                  {showKey ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                </button>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Environment variable: <code className="text-foreground">{info.envVar}</code>
+              </p>
+            </div>
+          </div>
+        )}
 
         <div className="flex justify-between">
           {hasExistingKey ? (
@@ -133,19 +187,28 @@ export function ApiKeyDialog({
               ) : (
                 <Trash2 className="size-4 mr-2" />
               )}
-              Remove Key
+              {provider.id === "antigravity" ? "Logout" : "Remove Key"}
             </Button>
           ) : (
             <div />
           )}
-          <div className="flex gap-2">
+
+          {provider.id !== "antigravity" && (
+            <div className="flex gap-2">
+              <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+                Cancel
+              </Button>
+              <Button type="button" onClick={handleSave} disabled={!apiKey.trim() || saving}>
+                {saving ? <Loader2 className="size-4 animate-spin" /> : "Save"}
+              </Button>
+            </div>
+          )}
+
+          {provider.id === "antigravity" && hasExistingKey && (
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-              Cancel
+              Close
             </Button>
-            <Button type="button" onClick={handleSave} disabled={!apiKey.trim() || saving}>
-              {saving ? <Loader2 className="size-4 animate-spin" /> : "Save"}
-            </Button>
-          </div>
+          )}
         </div>
       </DialogContent>
     </Dialog>

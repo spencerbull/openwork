@@ -23,7 +23,8 @@ const store = new Store({
 const PROVIDERS: Omit<Provider, "hasApiKey">[] = [
   { id: "anthropic", name: "Anthropic" },
   { id: "openai", name: "OpenAI" },
-  { id: "google", name: "Google" }
+  { id: "google", name: "Google" },
+  { id: "antigravity", name: "Antigravity (Google)" }
 ]
 
 // Available models configuration (updated Jan 2026)
@@ -200,6 +201,55 @@ const AVAILABLE_MODELS: ModelConfig[] = [
     provider: "google",
     model: "gemini-2.5-flash-lite",
     description: "Fast, low-cost, high-performance model",
+    available: true
+  },
+  // Antigravity Models (Google OAuth)
+  {
+    id: "antigravity-gemini-3-pro",
+    name: "Gemini 3 Pro (Antigravity)",
+    provider: "antigravity",
+    model: "antigravity-gemini-3-pro",
+    description: "Gemini 3 Pro via Antigravity OAuth (High/Low tier)",
+    available: true
+  },
+  {
+    id: "antigravity-gemini-3-flash",
+    name: "Gemini 3 Flash (Antigravity)",
+    provider: "antigravity",
+    model: "antigravity-gemini-3-flash",
+    description: "Gemini 3 Flash via Antigravity OAuth",
+    available: true
+  },
+  {
+    id: "antigravity-claude-sonnet-4-5",
+    name: "Claude Sonnet 4.5 (Antigravity)",
+    provider: "antigravity",
+    model: "antigravity-claude-sonnet-4-5",
+    description: "Claude Sonnet 4.5 via Antigravity OAuth",
+    available: true
+  },
+  {
+    id: "antigravity-claude-sonnet-4-5-thinking",
+    name: "Claude Sonnet 4.5 Thinking (Antigravity)",
+    provider: "antigravity",
+    model: "antigravity-claude-sonnet-4-5-thinking",
+    description: "Claude Sonnet 4.5 with Thinking via Antigravity OAuth",
+    available: true
+  },
+  {
+    id: "antigravity-claude-opus-4-5-thinking",
+    name: "Claude Opus 4.5 Thinking (Antigravity)",
+    provider: "antigravity",
+    model: "antigravity-claude-opus-4-5-thinking",
+    description: "Claude Opus 4.5 with Thinking via Antigravity OAuth",
+    available: true
+  },
+  {
+    id: "antigravity-gpt-4o",
+    name: "GPT-4o (Antigravity)",
+    provider: "antigravity",
+    model: "antigravity-gpt-4o",
+    description: "GPT-4o via Antigravity OAuth",
     available: true
   }
 ]

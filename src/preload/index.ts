@@ -150,6 +150,17 @@ const api = {
       return ipcRenderer.invoke("models:deleteApiKey", provider)
     }
   },
+  auth: {
+    loginAntigravity: (): Promise<{ success: boolean; email?: string; error?: string }> => {
+      return ipcRenderer.invoke("auth:loginAntigravity")
+    },
+    getAntigravityToken: (): Promise<{ email: string; project_id: string; expires_at?: number } | null> => {
+      return ipcRenderer.invoke("auth:getAntigravityToken")
+    },
+    logoutAntigravity: (): Promise<{ success: boolean }> => {
+      return ipcRenderer.invoke("auth:logoutAntigravity")
+    }
+  },
   workspace: {
     get: (threadId?: string): Promise<string | null> => {
       return ipcRenderer.invoke("workspace:get", threadId)
